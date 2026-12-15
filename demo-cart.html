@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>仿京东购物车 · 实训演示</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", sans-serif; background: #f5f7fa; padding: 30px 16px; }
+    h1 { font-size: 20px; color: #1f3a5f; margin-bottom: 18px; text-align: center; }
+    .cart { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(31,58,95,.1); overflow: hidden; }
+    .head, .item { display: grid; grid-template-columns: 40px 1fr 90px 120px 100px 60px; align-items: center; gap: 10px; padding: 14px 16px; }
+    .head { background: #f0f4f9; color: #555; font-size: 14px; }
+    .item { border-top: 1px solid #eee; }
+    .thumb { width: 56px; height: 56px; border-radius: 8px; background: linear-gradient(135deg,#2f6db3,#48a9a6); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; }
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .qty button { width: 26px; height: 26px; border: 1px solid #ccd6e0; background: #fff; border-radius: 6px; cursor: pointer; }
+    .qty input { width: 44px; text-align: center; border: 1px solid #ccd6e0; border-radius: 6px; height: 26px; }
+    .subtotal { font-weight: bold; color: #b3553f; }
+    .del { color: #2f6db3; cursor: pointer; font-size: 14px; }
+    .foot { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-top: 1px solid #eee; }
+    .total { font-size: 18px; font-weight: bold; color: #b3553f; }
+    .back { display: block; width: fit-content; margin: 18px auto 0; color: #2f6db3; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>仿京东商城购物车</h1>
+  <div class="cart">
+    <div class="head">
+      <input type="checkbox" id="selectAll" />
+      <span>商品</span><span>单价</span><span>数量</span><span>小计</span><span>操作</span>
+    </div>
+    <div id="list"></div>
+    <div class="foot">
+      <label><input type="checkbox" id="footCheck" /> 全选</label>
+      <div class="total">合计：¥<span id="total">0.00</span></div>
+    </div>
+  </div>
+  <a class="back" href="./index.html">← 返回个人主页</a>
+
+  <script>
+    const products = [
+      { name: '光明纯牛奶 250mL×24 盒', price: 58.8, qty: 1 },
+      { name: 'OPPO 蓝牙耳机 半入耳式', price: 129.0, qty: 2 },
+      { name: '机械键盘 87 键 有线版', price: 199.0, qty: 1 }
+    ];
+    const list = document.getElementById('list');
+
+    function render() {
+      list.innerHTML = '';
+      products.forEach((p, i) => {
+        const sub = (p.price * p.qty).toFixed(2);
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.innerHTML = `
+          <input type="checkbox" class="ck" />
+          <div><div class="thumb">🛒</div><div style="font-size:14px;margin-top:4px">${p.name}</div></div>
+          <div>¥${p.price.toFixed(2)}</div>
+          <div class="qty">
+            <button data-i="${i}" data-d="-1">−</button>
+            <input type="number" min="1" value="${p.qty}" data-i="${i}" />
+            <button data-i="${i}" data-d="1">＋</button>
+          </div>
+          <div class="subtotal">¥${sub}</div>
+          <div class="del" data-i="${i}">删除</div>`;
+        list.appendChild(row);
+      });
+      bind();
+      calc();
+    }
+
+    function bind() {
+      list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.i, d = +b.dataset.d;
+        products[i].qty = Math.max(1, products[i].qty + d);
+        render();
+      }));
+      list.querySelectorAll('input[type=number]').forEach(inp => inp.addEventListener('change', () => {
+        const i = +inp.dataset.i;
+        products[i].qty = Math.max(1, +inp.value || 1);
+        render();
+      }));
+      list.querySelectorAll('.del').forEach(el => el.addEventListener('click', () => {
+        products.splice(+el.dataset.i, 1);
+        render();
+      }));
+      list.querySelectorAll('.ck').forEach(c => c.addEventListener('change', syncAll));
+    }
+
+    function calc() {
+      let sum = 0;
+      list.querySelectorAll('.item').forEach((row, i) => {
+        if (row.querySelector('.ck').checked) sum += products[i].price * products[i].qty;
+      });
+      document.getElementById('total').textContent = sum.toFixed(2);
+    }
+
+    function syncAll() {
+      const all = [...list.querySelectorAll('.ck')].every(c => c.checked);
+      document.getElementById('selectAll').checked = all;
+      document.getElementById('footCheck').checked = all;
+      calc();
+    }
+    document.getElementById('selectAll').addEventListener('change', e => {
+      list.querySelectorAll('.ck').forEach(c => c.checked = e.target.checked); calc();
+    });
+    document.getElementById('footCheck').addEventListener('change', e => {
+      list.querySelectorAll('.ck').forEach(c => c.checked = e.target.checked); calc();
+    });
+
+    render();
+  </script>
+</body>
+</html>
