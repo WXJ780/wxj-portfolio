@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>选项卡切换 · 实训演示</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", sans-serif; background: #f5f7fa; padding: 30px 16px; }
+    h1 { font-size: 20px; color: #1f3a5f; margin-bottom: 18px; text-align: center; }
+    .tabs { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(31,58,95,.1); overflow: hidden; }
+    .tab-head { display: flex; border-bottom: 1px solid #eee; }
+    .tab-head li { flex: 1; text-align: center; padding: 14px 0; cursor: pointer; color: #555; list-style: none; }
+    .tab-head li.active { color: #2f6db3; font-weight: bold; border-bottom: 2px solid #2f6db3; }
+    .panel { display: none; padding: 24px; min-height: 160px; }
+    .panel.active { display: block; }
+    .panel h3 { color: #1f3a5f; margin-bottom: 10px; }
+    .panel p { color: #6b7785; font-size: 14px; }
+    .back { display: block; width: fit-content; margin: 18px auto 0; color: #2f6db3; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>商品选项卡切换</h1>
+  <div class="tabs">
+    <ul class="tab-head" id="head">
+      <li class="active">限时特惠</li>
+      <li>热卖推荐</li>
+      <li>人气新品</li>
+      <li>移动电源</li>
+      <li>充电器</li>
+    </ul>
+    <div class="panel active">
+      <h3>限时特惠</h3>
+      <p>精选限时折扣商品，库存有限，先到先得。</p>
+    </div>
+    <div class="panel">
+      <h3>热卖推荐</h3>
+      <p>根据销量与好评率筛选的热门好物。</p>
+    </div>
+    <div class="panel">
+      <h3>人气新品</h3>
+      <p>近期上架的新款数码与生活配件。</p>
+    </div>
+    <div class="panel">
+      <h3>移动电源</h3>
+      <p>大容量便携充电宝，支持多设备快充。</p>
+    </div>
+    <div class="panel">
+      <h3>充电器</h3>
+      <p>氮化镓快充头，兼容手机与平板设备。</p>
+    </div>
+  </div>
+  <a class="back" href="./index.html">← 返回个人主页</a>
+
+  <script>
+    const head = document.getElementById('head');
+    const panels = document.querySelectorAll('.panel');
+    head.addEventListener('click', e => {
+      if (e.target.tagName !== 'LI') return;
+      const i = [...head.children].indexOf(e.target);
+      [...head.children].forEach((li, k) => li.classList.toggle('active', k === i));
+      panels.forEach((p, k) => p.classList.toggle('active', k === i));
+    });
+  </script>
+</body>
+</html>
