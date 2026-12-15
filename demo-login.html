@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录注册 · 实训演示</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", sans-serif; background: #f5f7fa; padding: 30px 16px; }
+    h1 { font-size: 20px; color: #1f3a5f; margin-bottom: 18px; text-align: center; }
+    .box { max-width: 380px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(31,58,95,.1); padding: 24px; }
+    .tabs { display: flex; margin-bottom: 18px; }
+    .tabs span { flex: 1; text-align: center; padding: 10px 0; cursor: pointer; color: #6b7785; }
+    .tabs span.active { color: #2f6db3; font-weight: bold; border-bottom: 2px solid #2f6db3; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; }
+    .field input { width: 100%; height: 38px; border: 1px solid #ccd6e0; border-radius: 8px; padding: 0 12px; }
+    button.submit { width: 100%; height: 40px; border: none; border-radius: 8px; background: #2f6db3; color: #fff; font-size: 15px; cursor: pointer; }
+    .msg { margin-top: 12px; font-size: 14px; color: #b3553f; min-height: 20px; text-align: center; }
+    .welcome { text-align: center; padding: 20px 0; }
+    .welcome h3 { color: #1f3a5f; margin-bottom: 10px; }
+    .welcome button { margin-top: 14px; background: #eee; border: none; border-radius: 8px; padding: 8px 18px; cursor: pointer; }
+    .back { display: block; width: fit-content; margin: 18px auto 0; color: #2f6db3; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>登录注册页面（本地存储）</h1>
+  <div class="box">
+    <div class="tabs">
+      <span id="tabLogin" class="active">登录</span>
+      <span id="tabReg">注册</span>
+    </div>
+
+    <div id="loginView">
+      <div class="field"><label>用户名</label><input id="loginName" type="text" /></div>
+      <div class="field"><label>密码</label><input id="loginPwd" type="password" /></div>
+      <button class="submit" id="loginBtn">登录</button>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+
+    <div id="regView" class="hidden">
+      <div class="field"><label>用户名</label><input id="regName" type="text" /></div>
+      <div class="field"><label>邮箱</label><input id="regEmail" type="email" /></div>
+      <div class="field"><label>密码</label><input id="regPwd" type="password" /></div>
+      <div class="field"><label>确认密码</label><input id="regPwd2" type="password" /></div>
+      <button class="submit" id="regBtn">注册</button>
+      <div class="msg" id="regMsg"></div>
+    </div>
+
+    <div id="welcomeView" class="hidden welcome">
+      <h3 id="welcomeText"></h3>
+      <p>登录状态已写入 sessionStorage</p>
+      <button id="logoutBtn">退出登录</button>
+    </div>
+  </div>
+  <a class="back" href="./index.html">← 返回个人主页</a>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const user = () => JSON.parse(localStorage.getItem('userInfo'));
+
+    function show(view) {
+      ['loginView','regView','welcomeView'].forEach(v => $(v).classList.add('hidden'));
+      $(view).classList.remove('hidden');
+    }
+
+    $('tabLogin').onclick = () => { $('tabLogin').classList.add('active'); $('tabReg').classList.remove('active'); show('loginView'); };
+    $('tabReg').onclick = () => { $('tabReg').classList.add('active'); $('tabLogin').classList.remove('active'); show('regView'); };
+
+    $('regBtn').onclick = () => {
+      const name = $('regName').value.trim(), email = $('regEmail').value.trim(),
+            pwd = $('regPwd').value, pwd2 = $('regPwd2').value;
+      if (!name || !email || !pwd || !pwd2) { $('regMsg').textContent = '用户名、邮箱、密码都不能为空！'; return; }
+      if (pwd !== pwd2) { $('regMsg').textContent = '两次输入的密码不一致！'; return; }
+      localStorage.setItem('userInfo', JSON.stringify({ username: name, password: pwd, email }));
+      $('regMsg').textContent = '注册成功，请登录。';
+      $('tabLogin').click();
+    };
+
+    $('loginBtn').onclick = () => {
+      const name = $('loginName').value.trim(), pwd = $('loginPwd').value;
+      const info = user();
+      if (!name || !pwd) { $('loginMsg').textContent = '用户名和密码不能为空！'; return; }
+      if (!info) { $('loginMsg').textContent = '还没有账号，请先注册。'; return; }
+      if (name !== info.username || pwd !== info.password) { $('loginMsg').textContent = '用户名或密码有误！'; return; }
+      sessionStorage.setItem('userInfo', JSON.stringify(info));
+      $('welcomeText').textContent = '欢迎，' + info.username + '！';
+      show('welcomeView');
+    };
+
+    $('logoutBtn').onclick = () => {
+      sessionStorage.removeItem('userInfo');
+      show('loginView');
+    };
+
+    // 刷新后若会话仍在，保持登录
+    const session = JSON.parse(sessionStorage.getItem('userInfo'));
+    if (session) { $('welcomeText').textContent = '欢迎，' + session.username + '！'; show('welcomeView'); }
+  </script>
+</body>
+</html>
